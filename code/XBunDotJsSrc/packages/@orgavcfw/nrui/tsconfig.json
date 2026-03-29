@@ -1,0 +1,125 @@
+{
+  "extends": "../../../../../tsconfig.base.json" ,
+
+  "compilerOptions": {
+
+
+    /*
+     * PATHS (CURRENTLY TSSERVER-OR-BUN-ONLY, EXCEPT IF USING ADDONS LIKE `tsconfig-paths` ).
+     *
+     */
+
+    "noEmit": true ,
+    // "outDir": "dist", /* didn't work as expected */
+    "declaration": true ,
+
+    "moduleResolution": "bundler" /* https://github.com/microsoft/TypeScript/pull/51669 */,
+
+
+
+    /*
+     * MODULE-FORMAT SETTINGS.
+     */
+
+    /* https://github.com/microsoft/TypeScript/pull/51669 */
+    /* we've already set `noEmit: true` */
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+
+    "module": "preserve",
+
+    // "jsx": "preserve",
+    "jsx": "react-jsx" ,
+    "plugins": [
+      // {
+      //   "name": "next"
+      // } ,
+    ] ,
+
+
+
+    /*
+     * CHECKING-ONLY SETTINGS.
+     */
+
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ESNext" ,
+    ],
+    "checkJs": false,
+
+    /* etc */
+
+
+
+  },
+  /**
+   * Referenced Projects And `include`s (unused for now).
+   * see also https://stackoverflow.com/a/60933948 .
+   *
+   * usage of TSC's Build Mode And Project References is hard or impossible to get right.
+   * rn we're using Bun. Bun can (apparently) evaluate untranspiled TS modules from downloaded packages.
+   * this means that we oughtta forego TSC's Build Mode And Project References, instead considering the Multi-Repo approach.
+   *
+   */
+  // "include": [
+  //
+  //   /* SRC FILES */
+  //
+  //   "scripts" ,
+  //   "packages" ,
+  //   // "packages/*/src" ,
+  //   // "src" ,
+  //   "${configDir}/src" ,
+  //   "${configDir}/test" ,
+  //   // ".next/types/**/*.ts" ,
+  //
+  //   /* IN-SOURCE D-TS FILES */
+  //   /* otherwise, the `yyyyy.d.ts` has no effect */
+  //
+  //   "**/corejs.d.ts",
+  //   "scripts/CherryPickedEssentialDts" ,
+  //   /* otherwise `next-env.d.ts` has no effect */
+  //   "next-env.d.ts" ,
+  //   "${configDir}/next-env.d.ts" ,
+  //
+  //   /* TRANSLATED -- GENERATED D-TS FILES */
+  //   /* https://nextjs.org/docs/app/building-your-application/configuring/typescript#custom-type-declarations */
+  //
+  //   "${configDir}/.next/types/**/*.ts" ,
+  //
+  //   /* OTHER POSSIBLE SRC FILE(S) */
+  //
+  //   "${configDir}/**/*" ,
+  //
+  //   /* CONFIG FILES */
+  //
+  //   // ".eslintrc.cjs" ,
+  //   // ".eslintrc.mjs" ,
+  //   "next.config.mjs" ,
+  // ],
+  // "references": [
+  //   // { "path": "./packages/studk-demos", } ,
+  //   // { "path": "./packages/studk-cli"            , } ,
+  //   // { "path": "./packages/typexpe-commons"      , } ,
+  //   // { "path": "./packages/studk-fwcore"         , } ,
+  //   // { "path": "./packages/studk-video-fwcore"   , } ,
+  //   // { "path": "./packages/studk-audio-fwcore"   , } ,
+  //   // { "path": "./packages/studpresenters"       , } ,
+  //   // { "path": "./packages/studk-dom-mediarecorder"   , } ,
+  // ] ,
+  "exclude": [
+    "node_modules" ,
+    "**/dist" ,
+    "**/dist/**/*" ,
+  ],
+
+  /* for `ts-node` (`ts-node` deprecated) */
+  "ts-node": {
+
+    /* https://github.com/TypeStrong/ts-node/issues/1934#issuecomment-1682786084 */
+
+  } ,
+
+}

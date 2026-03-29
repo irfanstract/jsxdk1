@@ -1,0 +1,95 @@
+{
+  "private": true,
+
+  "license": "Apache-2.0"
+  ,
+
+  "scripts": {
+    "devSetup": "npm install"
+    ,
+    "dev": "npm run runDevServer"
+    ,
+    "runDevServer": "npx --yes bun@1.3.9 --hot run app-src/app.ts "
+    ,
+    "test": "npx --yes --package=bun@1.3.9 -- bun test"
+    ,"testViaMocha": "npx mocha"
+    ,
+    "runNpmFundCmd": "npm fund"
+    ,
+    "runNpmAudit": "npm audit"
+    ,
+    "regenerateAppSrcOrdD3JsJs": "npx --yes --package=esbuild -- esbuild node_modules/d3/src/index.js --bundle --format=esm --outfile=packages/local/SharedSecrets/src/Tools/OrgD3Js.js --external:lodash --external:lodash/* --external:immutable --external:internmap --external:react --external:react-dom --external:d3-dsv "
+    ,
+    "xd": "npx --yes bun@1.3.8 --hot run app-src/w3.js "
+  }
+
+  ,
+  "peerDependencies": {
+
+  }
+  ,
+  "workspaces": [
+      "apps/*"
+     ,"packages/*"
+     ,"packages/*/*"
+  ]
+  ,
+  "dependencies": {
+
+  }
+  ,
+  "devDependencies": {
+
+    "core-js": "~3.48.0"
+
+    ,   "@types/lodash-es"  : "^4.17.12"
+    ,          "lodash-es"  : "~4.17.23"
+    ,          "immutable"  : "^4.1.0"
+    ,          "chalk"      : "^4.1.2"
+    ,          "glob"       : "^10.3.10"
+
+    ,   "@types/node": "~22.10"
+
+    ,   "@types/bun": "~1.3.5"
+
+    ,          "electron": "../../code/elw.log/node_modules/electron"
+
+  }
+  ,
+  "devDependenciesUnused": {
+
+    "core-js": "~3.48.0"
+
+    ,   "@types/lodash-es"  : "^4.17.12"
+    ,          "lodash-es"  : "~4.17.23"
+    ,          "immutable"  : "^4.1.0"
+    ,          "chalk"      : "^4.1.2"
+    ,          "glob"       : "^10.3.10"
+
+    ,   "@types/node": "~22.10"
+
+    ,   "@types/bun": "~1.3.5"
+
+    ,   "@types/react"         : "~19.2.7"
+    ,   "@types/react-dom"     : "~19.2.3"
+    ,          "react"         : "~19.2.3"
+    ,          "react-dom"     : "~19.2.3"
+
+    , "@base-ui/react"    : "~1.2.0"
+    ,     "@mui/material" : "~7.3.8"
+    , "@emotion/styled"   : "~11.14.1"
+    , "@emotion/react"    : "~11.14.0"
+
+    ,   "@types/d3"       : "~7.4.3"
+    ,          "d3"       : "~7.9.0"
+
+    ,"@fontsource-variable/geist"         : "~5.2.8"
+    ,"@fontsource-variable/open-sans"     : "~5.2.7"
+
+  }
+
+  ,
+  "engines": {
+  }
+
+}
