@@ -1,0 +1,44 @@
+{
+
+  "license": "Apache-2.0"
+  ,
+
+  "scripts": {
+    "dev": "npx --package=electron -- electron ./src/Runner/Cli.js"
+    ,
+    "runDevServer": "npx --yes bun@1.3.6 --hot run app-src/app.ts "
+    ,
+    "test": "npx --yes --package=bun@1.3.6 -- bun test"
+  }
+
+  ,
+  "peerDependencies": {
+
+  }
+  ,
+  "dependencies": {
+
+    "core-js": "~3.48"
+
+    ,"lodash-es": "^4.17"
+    ,"immutable": "^4.1"
+    ,"chalk"  : "^4.1"
+    ,"glob"   : "^10.3"
+
+    ,          "react"         : "^19.2"
+    ,          "react-dom"     : "^19.2"
+
+  }
+  ,
+  "devDependencies": {
+
+  }
+
+  ,
+  "engines": {
+  }
+
+  ,
+  "bin": "./cli.js"
+
+}
