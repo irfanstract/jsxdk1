@@ -257,7 +257,7 @@ class NodeResolver {
       if (!fileExistsSync(fsPath)) {
         // Try extensionless resolution (e.g., ./file -> ./file.js, ./file.json, index.js)
         try {
-          const alt = this.loadAsFileOrDirectory(fsPath);
+          const alt = this.loadAsFileOrDirectory(fsPath, conditions);
           if (alt) {
             fsPath = fileURLToPath(alt);
             resolved = alt;
@@ -329,7 +329,7 @@ class NodeResolver {
         } else {
             // Attempt extensionless resolution (file.js, file.json, index.js, etc.)
             const candidateFs = path.join(pkgDir, packageSubpath.slice(2));
-            const resolved = this.loadAsFileOrDirectory(candidateFs);
+            const resolved = this.loadAsFileOrDirectory(candidateFs, conditions);
             if (resolved) return resolved;
             continue;
           }
@@ -362,7 +362,7 @@ class NodeResolver {
       try {
         const pkgFs = fileURLToPath(packageScope);
         const candidateFs = path.join(pkgFs, packageSubpath.slice(2));
-        const resolved = this.loadAsFileOrDirectory(candidateFs);
+        const resolved = this.loadAsFileOrDirectory(candidateFs, conditions);
         if (resolved) return resolved;
       } catch {}
       return undefined;
@@ -505,9 +505,14 @@ class NodeResolver {
    * This method is used to implement the Node.js resolution algorithm for cases where a specifier does not include an extension or points to a directory, allowing for flexible module resolution based on the presence of files and package.json configuration.
    * 
    */
-  public loadAsFileOrDirectory(specifierFsPath: string) : string | null {
+  public loadAsFileOrDirectory(specifierFsPath: string, conditions: ImportCondition[]) : string | null {
     if (isFileSync(specifierFsPath)) return toFileUrl(specifierFsPath);
     if (isFileSync(specifierFsPath + ".js")) return toFileUrl(specifierFsPath + ".js");
+    if (doesConditionsWantJsxFiles(conditions) ) {
+      if (isFileSync(specifierFsPath + ".ts" )) return toFileUrl(specifierFsPath + ".ts" );
+      if (isFileSync(specifierFsPath + ".tsx")) return toFileUrl(specifierFsPath + ".tsx");
+      if (isFileSync(specifierFsPath + ".jsx")) return toFileUrl(specifierFsPath + ".jsx");
+    }
     if (isFileSync(specifierFsPath + ".json")) return toFileUrl(specifierFsPath + ".json");
     if (isFileSync(specifierFsPath + ".node")) return toFileUrl(specifierFsPath + ".node");
     if (isDirectorySync(specifierFsPath)) {
@@ -516,7 +521,7 @@ class NodeResolver {
         const pjson = readJsonSync(pkgJson);
         if (pjson?.main && typeof pjson.main === "string") {
           const mainCandidate = path.join(specifierFsPath, pjson.main);
-          const resolved = this.loadAsFileOrDirectory(mainCandidate);
+          const resolved = this.loadAsFileOrDirectory(mainCandidate, conditions);
           if (resolved) return resolved;
         }
       }
@@ -527,5 +532,13 @@ class NodeResolver {
     return null;
   }
 }
+
+/**
+ * doesConditionsWantJsxFiles checks if the provided array of import conditions includes the "bun" condition, which indicates that the resolver should consider .jsx and .tsx files during extensionless resolution. This allows for environment-specific resolution behavior based on the presence of certain conditions, enabling support for JSX files in environments that declare the "bun" condition.
+ * The function simply checks if the "bun" string is included in the conditions array and returns a boolean result, which is then used in the loadAsFileOrDirectory method to determine whether to attempt resolution of .jsx and .tsx files.
+ */
+function doesConditionsWantJsxFiles(conditions: ImportCondition[]) {
+  return conditions.includes("bun");
+} // conditions.includes("bun")
 
 export default NodeResolver;
