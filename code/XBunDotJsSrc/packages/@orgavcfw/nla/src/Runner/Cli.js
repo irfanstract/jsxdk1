@@ -3,7 +3,13 @@
 
 /** @import { ArgsWithOptions } from "../ArgsWithOptions" */
 
+import assert from "assert"
+import { inspect } from "node:util"
+import { randomUUID, randomBytes } from "node:crypto"
+
 import { setTimeout as TO } from "timers/promises"
+
+import { EOL } from "node:os"
 
 
 
@@ -21,14 +27,26 @@ import Path from "path"
 
 import { ipcMain } from "electron/main"
 
-async function toggleDevTools(/** @type {BrowserWindow} */ w) {
-  w.webContents.openDevTools()
-}
+import {
+  toggleDevTools ,
+  runContentWindowCloseAction ,
+  terminateAppWindow ,
+} from "../BrowserWindowUtil.mjs"
 
 
 
 
 
+
+import { RunnableApp } from "./ShellInits.mjs"
+
+import {
+  APP_IMPLEMENTATION_REQUESTED ,
+  APP_RUNTIME_STARTED ,
+  APP_RUNTIME_ENDED ,
+  APP_RUNTIME_CONSOLELOGCALL,
+} from "./ShellBridge.mjs"
+import { AppId } from "./ShellInits.mjs"
 
 const args = process.argv.slice(2)
 console.log({ args, "process.argv": process.argv })
@@ -36,8 +54,21 @@ const appAddr = args[0] ?? (
   "https://example.com"
 )
 
+/**
+ * NOTE:
+ * the body of module `./ShellWindowMgmt.mjs` performs side-effect(s).
+ * there might presently be more `import`s from the module.
+ * we should take care to avoid the situation they call "Dual Package Hazard" where the module got duplicated and therefore the side-effect(s) run twice.
+ * ideally,
+ * we should merge all these `import`-statement(s) into one
+ */
+import { whenMainRtReady } from "./ShellWindowMgmt.mjs"
+
 app.whenReady().then(async () => {
 
+  await whenMainRtReady
+
+  /** get rid of the default menu-bar in favour of our own */
   Menu.setApplicationMenu((
     Menu.buildFromTemplate([
       { label: `File`, submenu: [{ label: `Exit`, click: (e, w) => w && terminateAppWindow(w) } , ] } ,
@@ -49,51 +80,11 @@ app.whenReady().then(async () => {
     ])
   ))
 
-  await startAppWindow({ show: false })
+  await startAppWindow(AppId.generate() , { show: true })
 
 })
 
-/**
- * 
- * @param {ArgsWithOptions<[], { show?: boolean }>} args
- */
-async function startAppWindow(...[{ show: shallShowAppWindow = true } = {}] ) {
-
-  const w =
-    new BrowserWindow({
-      show: shallShowAppWindow,
-      paintWhenInitiallyHidden: true ,
-      webPreferences: {
-        // offscreen: true,
-        /* IMPORTANT https://github.com/electron/electron/issues/48668 https://www.electronjs.org/docs/latest/tutorial/esm https://www.electronjs.org/docs/latest/tutorial/sandbox */
-        sandbox: false ,
-        preload: Path.join(import.meta.dirname, "ShellWindowPreload.mjs") ,
-      } ,
-    })
-  w.on("close", e => (e.preventDefault() , runContentWindowCloseAction(w) ) )
-  if (shallShowAppWindow) {
-    w.webContents.openDevTools()
-  }
-  w.loadURL(new URL("./Shell.html", import.meta.url ).href)
-
-  ipcMain.addListener("main-app-ended", (e) => {
-    if ((e.frameId === w.webContents.id) && shallShowAppWindow === false ) {
-      console.log(`headless app ended`)
-      w.close()
-    }
-  })
-
-}
-
-async function runContentWindowCloseAction(/** @type {BrowserWindow} */ w) {
-  w.webContents.loadURL(`about:blank`)
-  await TO(800)
-  terminateAppWindow(w)
-}
-
-async function terminateAppWindow(/** @type {[BaseWindow]} */ ...[w]) {
-  w?.destroy()
-}
+import { startAppWindow } from "./ShellWindowMgmt.mjs"
 
 
 

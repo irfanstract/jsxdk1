@@ -7,11 +7,15 @@
       font-weight: 500;
     }
   </style>
-  <script>
+  <script type="module">
     "use strict"
 
     addEventListener("load", () => {
-      navigator.orgavcfwNlaApp.mainRun()
+      const callingAppId = (
+        new URL(location.href).searchParams.get("q")
+      )
+
+      navigator.orgavcfwNlaModule.Runner.clientSide.runById(callingAppId)
     })
 
   </script>
